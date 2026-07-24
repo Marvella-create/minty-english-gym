@@ -31,6 +31,9 @@ const TUTOR_PROMPT_TEMPLATE =
 
 const DEFAULT_SCENARIO = 'A casual, everyday conversation';
 const FALLBACK_PHRASES_TEXT = 'everyday English expressions';
+// Small on purpose: physically caps the reply at roughly one short turn so
+// the model can't wander into a multi-turn, both-sides dialogue.
+const TUTOR_MAX_TOKENS = 100;
 
 function buildTutorPrompt(scenario, phrasesText) {
   return TUTOR_PROMPT_TEMPLATE.replace('{{scenario}}', scenario).replace('{{phrases}}', phrasesText);
@@ -67,7 +70,7 @@ function saveSettings(settings) {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings, version: SETTINGS_VERSION }));
 }
 
-async function callAI(settings, systemPrompt, messages) {
+async function callAI(settings, systemPrompt, messages, maxTokens = 1024) {
   const res = await fetch(settings.endpoint, {
     method: 'POST',
     headers: {
@@ -78,7 +81,11 @@ async function callAI(settings, systemPrompt, messages) {
     },
     body: JSON.stringify({
       model: settings.model,
-      max_tokens: 1024,
+      max_tokens: maxTokens,
+      // Cuts the reply off if the model tries to keep going and simulate the
+      // learner's side of the conversation, on top of the "ONE short turn"
+      // instruction in the system prompt.
+      stop: maxTokens <= 120 ? ['\nLearner:', '\nYou:', '\nStudent:'] : undefined,
       messages: [{ role: 'system', content: systemPrompt }, ...messages]
     })
   });
@@ -90,6 +97,19 @@ async function callAI(settings, systemPrompt, messages) {
 
   const data = await res.json();
   return data.choices?.[0]?.message?.content ?? '';
+}
+
+// Belt-and-suspenders on top of max_tokens/stop: if the model still slips
+// past those and keeps going into a second turn (its own follow-up line, or
+// a simulated learner reply), cut it back down to the first turn.
+function sanitizeTutorReply(text) {
+  const cutPatterns = [/\n\s*(you|learner|student)\s*:/i, /\n\n/];
+  let result = text.trim();
+  for (const pattern of cutPatterns) {
+    const match = result.match(pattern);
+    if (match) result = result.slice(0, match.index).trim();
+  }
+  return result;
 }
 
 // fetch() throws a bare "Failed to fetch" for any network-level failure
@@ -183,7 +203,7 @@ export function initConversationMode({
       history.push({ role: 'user', content: 'Begin the roleplay.' });
 
       try {
-        const reply = await callAI(settings, systemPrompt, history);
+        const reply = sanitizeTutorReply(await callAI(settings, systemPrompt, history, TUTOR_MAX_TOKENS));
         history.push({ role: 'assistant', content: reply });
         appendMessage('assistant', reply);
       } catch (err) {
@@ -212,7 +232,7 @@ export function initConversationMode({
     chatInput.disabled = true;
 
     try {
-      const reply = await callAI(settings, systemPrompt, history);
+      const reply = sanitizeTutorReply(await callAI(settings, systemPrompt, history, TUTOR_MAX_TOKENS));
       history.push({ role: 'assistant', content: reply });
       appendMessage('assistant', reply);
     } catch (err) {
