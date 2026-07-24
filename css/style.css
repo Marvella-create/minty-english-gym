@@ -25,6 +25,16 @@ button:disabled{cursor:default}
 .stat-value{font-size:1.5rem;font-weight:700;color:var(--primary)}
 .stat-label{color:var(--muted);font-size:.85rem;margin-top:.25rem}
 
+/* Dashboard charts */
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:1rem}
+.chart-block h3{font-size:.9rem;color:var(--muted);margin-bottom:.5rem;font-weight:600}
+.chart-svg{width:100%;height:auto;display:block}
+.chart-bar{fill:var(--primary);opacity:.85}
+.chart-axis-label{font-size:6px;fill:var(--muted)}
+.chart-line{fill:none;stroke:var(--primary);stroke-width:2}
+.chart-dot{fill:var(--primary)}
+.chart-empty{color:var(--muted);font-size:.9rem}
+
 /* Quiz */
 .progress-bar{background:var(--bg);border-radius:999px;height:.6rem;overflow:hidden;margin-bottom:1rem}
 .progress-bar-fill{background:var(--primary);height:100%;width:0;transition:width .3s ease}

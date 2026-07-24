@@ -55,13 +55,17 @@ async function init() {
       progressFill: document.getElementById('quiz-progress-fill')
     });
 
-    const dashboardStats = document.getElementById('dashboard-stats');
-    const streakBadge = document.getElementById('streak-badge');
-    renderDashboard({ container: dashboardStats, streakBadge, phraseBank });
+    const dashboardOptions = {
+      container: document.getElementById('dashboard-stats'),
+      chartsContainer: document.getElementById('dashboard-charts'),
+      streakBadge: document.getElementById('streak-badge'),
+      phraseBank
+    };
+    renderDashboard(dashboardOptions);
 
     // Refresh the dashboard whenever the quiz finishes and updates progress.
     document.addEventListener('minty:progress-updated', () => {
-      renderDashboard({ container: dashboardStats, streakBadge, phraseBank });
+      renderDashboard(dashboardOptions);
     });
   } catch (err) {
     console.error(err);
