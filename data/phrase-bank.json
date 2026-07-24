@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "phrase": "I'm dragging",
+    "meaning": "I'm very tired or lacking energy.",
+    "example": "I'm dragging today because I slept only four hours."
+  },
+  {
+    "id": 2,
+    "phrase": "Recharge my batteries",
+    "meaning": "To rest and regain energy.",
+    "example": "I need the weekend to recharge my batteries."
+  },
+  {
+    "id": 3,
+    "phrase": "What's ahead?",
+    "meaning": "What will happen next?",
+    "example": "I'm excited to see what's ahead this year."
+  },
+  {
+    "id": 4,
+    "phrase": "Comfortable in my own skin",
+    "meaning": "Confident and accepting yourself.",
+    "example": "I finally feel comfortable in my own skin."
+  }
+]
