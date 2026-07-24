@@ -57,6 +57,10 @@ button:disabled{cursor:default}
 .ai-settings label{display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--muted)}
 .ai-settings input{padding:.6rem .75rem;border:1px solid var(--border);border-radius:8px;font:inherit}
 .ai-settings-status{color:var(--muted);font-size:.85rem}
+.scenario-field{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.75rem}
+.scenario-field label{font-size:.85rem;color:var(--muted);font-weight:600}
+.scenario-field input{flex:1;min-width:180px;padding:.6rem .75rem;border:1px solid var(--border);border-radius:8px;font:inherit}
+.scenario-field input:disabled{background:var(--bg);color:var(--muted)}
 .chat-log{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:1rem;min-height:120px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:.6rem;margin-bottom:.75rem}
 .chat-message{padding:.6rem .9rem;border-radius:10px;max-width:80%;font-size:.95rem}
 .chat-user{align-self:flex-end;background:var(--primary);color:#fff}

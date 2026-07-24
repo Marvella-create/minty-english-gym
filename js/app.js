@@ -29,20 +29,23 @@ function renderSessionInfo(session) {
   `;
 }
 
-function initConversation() {
+function initConversation(phraseBank) {
   initConversationMode({
     settingsForm: document.getElementById('ai-settings-form'),
     endpointInput: document.getElementById('ai-endpoint'),
     apiKeyInput: document.getElementById('ai-api-key'),
     modelInput: document.getElementById('ai-model'),
     settingsStatus: document.getElementById('ai-settings-status'),
+    scenarioInput: document.getElementById('chat-scenario'),
+    startButton: document.getElementById('start-conversation-button'),
     chatLog: document.getElementById('chat-log'),
     chatForm: document.getElementById('chat-form'),
     chatInput: document.getElementById('chat-input'),
     extractButton: document.getElementById('extract-button'),
     extractedList: document.getElementById('extracted-list'),
     generateButton: document.getElementById('generate-button'),
-    downloadArea: document.getElementById('download-area')
+    downloadArea: document.getElementById('download-area'),
+    phraseBank
   });
 }
 
@@ -50,8 +53,6 @@ async function init() {
   const phraseListEl = document.getElementById('phrase-list');
   const sessionEl = document.getElementById('session-info');
   const quizBody = document.getElementById('quiz-body');
-
-  initConversation();
 
   try {
     const [phraseRes, sessionRes] = await Promise.all([
@@ -68,6 +69,7 @@ async function init() {
 
     renderPhraseList(phraseBank);
     renderSessionInfo(session);
+    initConversation(phraseBank);
 
     renderQuiz({
       session,
@@ -92,6 +94,9 @@ async function init() {
     if (phraseListEl) phraseListEl.innerHTML = '<li>Could not load phrases. Please try again later.</li>';
     if (sessionEl) sessionEl.innerHTML = '<p>Could not load session data.</p>';
     if (quizBody) quizBody.innerHTML = '<p>Could not load the quiz.</p>';
+    // Conversation Mode doesn't depend on the phrase bank fetch, so it can
+    // still work (just without target-phrase suggestions) if that failed.
+    initConversation([]);
   }
 }
 
