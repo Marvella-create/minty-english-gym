@@ -1,10 +1,68 @@
-/* Minty English Gym v0.2 */
-:root{--bg:#f5f7fb;--surface:#fff;--primary:#4f46e5;--text:#1f2937;--muted:#6b7280;--border:#e5e7eb;--radius:16px}
+/* Minty English Gym v0.3 */
+:root{--bg:#f5f7fb;--surface:#fff;--primary:#4f46e5;--success:#16a34a;--danger:#dc2626;--text:#1f2937;--muted:#6b7280;--border:#e5e7eb;--radius:16px}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
-.container{max-width:1100px;margin:auto;padding:2rem}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem}
+.container{max-width:1100px;margin:auto;padding:2rem;display:flex;flex-direction:column;gap:1.5rem}
+header{display:flex;justify-content:space-between;align-items:center}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;box-shadow:0 4px 12px rgba(0,0,0,.05)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
-button{background:var(--primary);color:#fff;border:none;padding:.8rem 1.2rem;border-radius:10px;cursor:pointer}
+.card h2{margin-bottom:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+button{background:var(--primary);color:#fff;border:none;padding:.8rem 1.2rem;border-radius:10px;cursor:pointer;font:inherit}
 button:hover{opacity:.9}
+button:disabled{cursor:default}
+
+/* Header */
+.streak-badge{background:#fff7ed;color:#c2410c;border:1px solid #fdba74;border-radius:999px;padding:.4rem .9rem;font-weight:600;font-size:.9rem}
+
+/* Phrase bank */
+#phrase-list{list-style:none;display:flex;flex-direction:column;gap:.9rem}
+#phrase-list li{border-bottom:1px solid var(--border);padding-bottom:.9rem}
+#phrase-list li:last-child{border-bottom:none;padding-bottom:0}
+#phrase-list em{color:var(--muted)}
+
+/* Dashboard */
+.stat-card{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center}
+.stat-value{font-size:1.5rem;font-weight:700;color:var(--primary)}
+.stat-label{color:var(--muted);font-size:.85rem;margin-top:.25rem}
+
+/* Dashboard charts */
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:1rem}
+.chart-block h3{font-size:.9rem;color:var(--muted);margin-bottom:.5rem;font-weight:600}
+.chart-svg{width:100%;height:auto;display:block}
+.chart-bar{fill:var(--primary);opacity:.85}
+.chart-axis-label{font-size:6px;fill:var(--muted)}
+.chart-line{fill:none;stroke:var(--primary);stroke-width:2}
+.chart-dot{fill:var(--primary)}
+.chart-empty{color:var(--muted);font-size:.9rem}
+
+/* Quiz */
+.progress-bar{background:var(--bg);border-radius:999px;height:.6rem;overflow:hidden;margin-bottom:1rem}
+.progress-bar-fill{background:var(--primary);height:100%;width:0;transition:width .3s ease}
+.quiz-meta{color:var(--muted);font-size:.9rem;margin-bottom:.5rem}
+.quiz-question{font-size:1.1rem;font-weight:600;margin-bottom:1rem}
+.quiz-options{display:grid;gap:.6rem}
+.quiz-option{background:var(--surface);color:var(--text);border:1px solid var(--border);text-align:left}
+.quiz-option:hover:not(:disabled){border-color:var(--primary)}
+.quiz-option.correct{background:#dcfce7;border-color:var(--success);color:#166534}
+.quiz-option.incorrect{background:#fee2e2;border-color:var(--danger);color:#991b1b}
+.quiz-feedback{margin-top:.75rem;font-weight:600}
+.quiz-next,.quiz-restart{margin-top:1rem}
+.quiz-summary{font-size:1.1rem;font-weight:600}
+
+/* Conversation mode */
+.conversation-intro{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
+.ai-settings{margin-bottom:1rem;border:1px solid var(--border);border-radius:12px;padding:.75rem 1rem}
+.ai-settings summary{cursor:pointer;font-weight:600}
+.ai-settings form{display:flex;flex-direction:column;gap:.75rem;margin-top:.75rem}
+.ai-settings label{display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--muted)}
+.ai-settings input{padding:.6rem .75rem;border:1px solid var(--border);border-radius:8px;font:inherit}
+.ai-settings-status{color:var(--muted);font-size:.85rem}
+.chat-log{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:1rem;min-height:120px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:.6rem;margin-bottom:.75rem}
+.chat-message{padding:.6rem .9rem;border-radius:10px;max-width:80%;font-size:.95rem}
+.chat-user{align-self:flex-end;background:var(--primary);color:#fff}
+.chat-assistant{align-self:flex-start;background:var(--surface);border:1px solid var(--border)}
+.chat-form{display:flex;gap:.6rem;margin-bottom:1rem}
+.chat-form input{flex:1;padding:.7rem .9rem;border:1px solid var(--border);border-radius:8px;font:inherit}
+.conversation-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.75rem}
+.extracted-list{list-style:none;display:flex;flex-direction:column;gap:.4rem;margin-bottom:.75rem}
+.download-link{display:inline-block;margin-top:.5rem}

@@ -17,12 +17,28 @@
   "notes": "First sample session used to test the Minty English Gym data structure.",
   "quiz": [
     {
-      "question": "Which phrase means 'to regain energy'?",
-      "answer": "Recharge my batteries"
+      "phraseId": 1,
+      "question": "Which phrase means 'feeling tired'?",
+      "choices": ["I'm dragging", "Recharge my batteries", "What's ahead?", "Comfortable in my own skin"],
+      "answer": 0
     },
     {
-      "question": "Which phrase means 'feeling tired'?",
-      "answer": "I'm dragging"
+      "phraseId": 2,
+      "question": "Which phrase means 'to regain energy'?",
+      "choices": ["I'm dragging", "Recharge my batteries", "What's ahead?", "Comfortable in my own skin"],
+      "answer": 1
+    },
+    {
+      "phraseId": 3,
+      "question": "Which phrase asks about what will happen next?",
+      "choices": ["Comfortable in my own skin", "I'm dragging", "What's ahead?", "Recharge my batteries"],
+      "answer": 2
+    },
+    {
+      "phraseId": 4,
+      "question": "Which phrase means 'confident and accepting yourself'?",
+      "choices": ["What's ahead?", "I'm dragging", "Recharge my batteries", "Comfortable in my own skin"],
+      "answer": 3
     }
   ]
 }
