@@ -1,0 +1,28 @@
+{
+  "id": 1,
+  "title": "Session 001",
+  "date": "2026-07-24",
+  "topic": "Energy, mindset and daily conversation",
+  "objectives": [
+    "Practice natural conversation",
+    "Learn useful everyday phrases",
+    "Improve fluency"
+  ],
+  "phrases": [
+    "I'm dragging",
+    "Recharge my batteries",
+    "What's ahead?",
+    "Comfortable in my own skin"
+  ],
+  "notes": "First sample session used to test the Minty English Gym data structure.",
+  "quiz": [
+    {
+      "question": "Which phrase means 'to regain energy'?",
+      "answer": "Recharge my batteries"
+    },
+    {
+      "question": "Which phrase means 'feeling tired'?",
+      "answer": "I'm dragging"
+    }
+  ]
+}
