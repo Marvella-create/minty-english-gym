@@ -14,6 +14,8 @@
 //     offers a JSON file download that the learner reviews and commits
 //     themselves, the same way the other data/ files were added.
 
+import { getDueReviews } from './review.js';
+
 const SETTINGS_KEY = 'minty-ai-settings';
 // Bumped when the AI provider/endpoint shape changes (e.g. the Anthropic ->
 // OpenRouter switch), so settings saved under the old shape (old endpoint,
@@ -21,11 +23,29 @@ const SETTINGS_KEY = 'minty-ai-settings';
 // defaults and causing confusing "Failed to fetch" errors.
 const SETTINGS_VERSION = 2;
 
-const TUTOR_SYSTEM_PROMPT =
-  'You are Minty, a friendly English conversation coach. Have a natural ' +
-  'role-play conversation with the learner. Gently correct grammar mistakes ' +
-  'by showing the correction in [brackets], and naturally use idiomatic ' +
-  'phrases the learner could add to their phrase bank. Keep replies to 2-4 sentences.';
+const TUTOR_PROMPT_TEMPLATE =
+  'You are a conversation partner for an English learner.\n' +
+  'Scenario: {{scenario}}. Target phrases: {{phrases}}.\n' +
+  'Reply with ONE short turn (1-2 sentences), use one target phrase, end with a question.\n' +
+  "Never write the learner's line. Never break character.";
+
+const DEFAULT_SCENARIO = 'A casual, everyday conversation';
+const FALLBACK_PHRASES_TEXT = 'everyday English expressions';
+
+function buildTutorPrompt(scenario, phrasesText) {
+  return TUTOR_PROMPT_TEMPLATE.replace('{{scenario}}', scenario).replace('{{phrases}}', phrasesText);
+}
+
+// Prefers phrases due for spaced-repetition review so Conversation Mode
+// reinforces what the learner actually needs practice with; falls back to a
+// random sample of the whole phrase bank otherwise.
+function pickTargetPhrases(phraseBank, count = 3) {
+  if (!phraseBank || phraseBank.length === 0) return [];
+  const due = getDueReviews(phraseBank);
+  const pool = due.length > 0 ? due : phraseBank;
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count).map((p) => p.phrase);
+}
 
 const EXTRACTION_PROMPT =
   'Review the conversation transcript below and pick out useful English ' +
@@ -88,16 +108,22 @@ export function initConversationMode({
   apiKeyInput,
   modelInput,
   settingsStatus,
+  scenarioInput,
+  startButton,
   chatLog,
   chatForm,
   chatInput,
   extractButton,
   extractedList,
   generateButton,
-  downloadArea
+  downloadArea,
+  phraseBank = []
 }) {
   const history = [];
   let extractedPhrases = [];
+  // Picked once the conversation actually starts and reused for every turn,
+  // so the scenario/target phrases stay consistent for the whole chat.
+  let targetPhrases = null;
 
   const saved = loadSettings();
   if (saved.endpoint) endpointInput.value = saved.endpoint;
@@ -120,11 +146,52 @@ export function initConversationMode({
     chatLog.scrollTop = chatLog.scrollHeight;
   }
 
+  // Locks in the scenario and target phrases on the first turn (whichever
+  // comes first: "Start Conversation" or the learner just typing) and
+  // builds the system prompt from them. Returns the same prompt on every
+  // later call so the roleplay stays consistent for the rest of the chat.
+  function ensureStarted() {
+    if (targetPhrases === null) {
+      targetPhrases = pickTargetPhrases(phraseBank);
+      if (scenarioInput) scenarioInput.disabled = true;
+      if (startButton) startButton.disabled = true;
+    }
+    const scenario = (scenarioInput?.value.trim()) || DEFAULT_SCENARIO;
+    const phrasesText = targetPhrases.length ? targetPhrases.join(', ') : FALLBACK_PHRASES_TEXT;
+    return buildTutorPrompt(scenario, phrasesText);
+  }
+
   settingsForm.addEventListener('submit', (e) => {
     e.preventDefault();
     saveSettings(currentSettings());
     settingsStatus.textContent = 'Settings saved to this browser only.';
   });
+
+  if (startButton) {
+    startButton.addEventListener('click', async () => {
+      if (targetPhrases !== null) return; // conversation already under way
+
+      const settings = currentSettings();
+      if (!settings.endpoint || !settings.apiKey || !settings.model) {
+        settingsStatus.textContent = 'Please fill in and save your AI settings first.';
+        return;
+      }
+
+      const systemPrompt = ensureStarted();
+      // Not shown in the chat log — it's a hidden cue telling the AI to open
+      // the scene, not something the learner said.
+      history.push({ role: 'user', content: 'Begin the roleplay.' });
+
+      try {
+        const reply = await callAI(settings, systemPrompt, history);
+        history.push({ role: 'assistant', content: reply });
+        appendMessage('assistant', reply);
+      } catch (err) {
+        console.error(err);
+        appendMessage('assistant', `⚠️ ${describeAIError(err)}`);
+      }
+    });
+  }
 
   chatForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -137,13 +204,15 @@ export function initConversationMode({
       return;
     }
 
+    const systemPrompt = ensureStarted();
+
     appendMessage('user', text);
     history.push({ role: 'user', content: text });
     chatInput.value = '';
     chatInput.disabled = true;
 
     try {
-      const reply = await callAI(settings, TUTOR_SYSTEM_PROMPT, history);
+      const reply = await callAI(settings, systemPrompt, history);
       history.push({ role: 'assistant', content: reply });
       appendMessage('assistant', reply);
     } catch (err) {
