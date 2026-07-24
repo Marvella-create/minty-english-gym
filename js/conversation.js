@@ -26,14 +26,16 @@ const SETTINGS_VERSION = 2;
 const TUTOR_PROMPT_TEMPLATE =
   'You are a conversation partner for an English learner.\n' +
   'Scenario: {{scenario}}. Target phrases: {{phrases}}.\n' +
-  'Reply with ONE short turn (1-2 sentences), use one target phrase, end with a question.\n' +
+  'Reply with ONE short turn: a single brief sentence (max 15 words) that uses one ' +
+  'target phrase and ends with a question.\n' +
   "Never write the learner's line. Never break character.";
 
 const DEFAULT_SCENARIO = 'A casual, everyday conversation';
 const FALLBACK_PHRASES_TEXT = 'everyday English expressions';
 // Small on purpose: physically caps the reply at roughly one short turn so
-// the model can't wander into a multi-turn, both-sides dialogue.
-const TUTOR_MAX_TOKENS = 100;
+// the model can't wander into a multi-turn, both-sides dialogue, or pad out
+// a single turn into several long sentences.
+const TUTOR_MAX_TOKENS = 50;
 
 function buildTutorPrompt(scenario, phrasesText) {
   return TUTOR_PROMPT_TEMPLATE.replace('{{scenario}}', scenario).replace('{{phrases}}', phrasesText);
