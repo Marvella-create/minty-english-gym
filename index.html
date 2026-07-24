@@ -36,6 +36,45 @@
     <div class="progress-bar"><div id="quiz-progress-fill" class="progress-bar-fill"></div></div>
     <div id="quiz-body">Loading quiz...</div>
   </section>
+
+  <section class="card" id="conversation">
+    <h2>Conversation Mode</h2>
+    <p class="conversation-intro">
+      Chat with an AI tutor, then extract new phrases and generate a session file from the
+      conversation. Bring your own API key — it is saved only in your browser and is never
+      committed to this repository.
+    </p>
+
+    <details class="ai-settings">
+      <summary>AI settings</summary>
+      <form id="ai-settings-form">
+        <label>Endpoint
+          <input id="ai-endpoint" type="text" placeholder="https://api.anthropic.com/v1/messages" value="https://api.anthropic.com/v1/messages">
+        </label>
+        <label>Model
+          <input id="ai-model" type="text" placeholder="e.g. claude-sonnet-5">
+        </label>
+        <label>API key
+          <input id="ai-api-key" type="password" placeholder="Your API key">
+        </label>
+        <button type="submit">Save settings</button>
+        <p id="ai-settings-status" class="ai-settings-status"></p>
+      </form>
+    </details>
+
+    <div id="chat-log" class="chat-log"></div>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-input" type="text" placeholder="Say something in English..." autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+
+    <div class="conversation-actions">
+      <button id="extract-button" type="button">Extract New Phrases</button>
+      <button id="generate-button" type="button">Generate Session File</button>
+    </div>
+    <ul id="extracted-list" class="extracted-list"></ul>
+    <div id="download-area" class="download-area"></div>
+  </section>
 </div>
 <script type="module" src="js/app.js"></script>
 </body>

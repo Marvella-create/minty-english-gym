@@ -4,6 +4,7 @@
 import { renderQuiz } from './quiz.js';
 import { renderDashboard } from './dashboard.js';
 import { ensureProgressSeeded } from './storage.js';
+import { initConversationMode } from './conversation.js';
 
 function renderPhraseList(phraseBank) {
   const list = document.getElementById('phrase-list');
@@ -28,10 +29,29 @@ function renderSessionInfo(session) {
   `;
 }
 
+function initConversation() {
+  initConversationMode({
+    settingsForm: document.getElementById('ai-settings-form'),
+    endpointInput: document.getElementById('ai-endpoint'),
+    apiKeyInput: document.getElementById('ai-api-key'),
+    modelInput: document.getElementById('ai-model'),
+    settingsStatus: document.getElementById('ai-settings-status'),
+    chatLog: document.getElementById('chat-log'),
+    chatForm: document.getElementById('chat-form'),
+    chatInput: document.getElementById('chat-input'),
+    extractButton: document.getElementById('extract-button'),
+    extractedList: document.getElementById('extracted-list'),
+    generateButton: document.getElementById('generate-button'),
+    downloadArea: document.getElementById('download-area')
+  });
+}
+
 async function init() {
   const phraseListEl = document.getElementById('phrase-list');
   const sessionEl = document.getElementById('session-info');
   const quizBody = document.getElementById('quiz-body');
+
+  initConversation();
 
   try {
     const [phraseRes, sessionRes] = await Promise.all([
