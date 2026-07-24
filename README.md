@@ -83,13 +83,14 @@ updates that phrase's spaced-repetition schedule.
 
 ## Conversation Mode and AI keys
 
-Conversation Mode calls an AI API (Anthropic-compatible `/v1/messages` by
-default) directly from the browser. Because this is a static site with no
-backend:
+Conversation Mode calls [OpenRouter](https://openrouter.ai)'s OpenAI-compatible
+`chat/completions` API (`https://openrouter.ai/api/v1/chat/completions`)
+directly from the browser, defaulting to the `anthropic/claude-sonnet-4.6`
+model. Because this is a static site with no backend:
 
-- **Bring your own API key.** Enter it in the AI settings panel — it is saved
-  only to your own browser's `localStorage` and sent only to the endpoint you
-  configure. It is never committed to this repository.
+- **Bring your own API key.** Enter your OpenRouter API key in the AI settings
+  panel — it is saved only to your own browser's `localStorage` and sent only
+  to the endpoint you configure. It is never committed to this repository.
 - **Session files are downloads, not automatic commits.** "Generate Session
   File" produces a `session-*.json` you can review and add to
   `data/sessions/` yourself. The app never pushes to GitHub on its own —

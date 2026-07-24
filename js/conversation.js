@@ -1,10 +1,15 @@
 // Conversation Mode: role-play chat with an AI tutor, phrase extraction,
 // and automatic session-file generation.
 //
+// AI calls go through OpenRouter's OpenAI-compatible chat/completions API
+// (https://openrouter.ai/api/v1/chat/completions), which supports direct
+// browser requests. Default model: anthropic/claude-sonnet-4.6.
+//
 // Security note: this app is static (no server), so there is nowhere safe
 // to hold a shared API key or a GitHub write token. Instead:
-//   - each learner enters their OWN API key, which is saved only in their
-//     own browser's localStorage and sent only to the endpoint they chose;
+//   - each learner enters their OWN OpenRouter API key, which is saved only
+//     in their own browser's localStorage and sent only to the endpoint
+//     they chose;
 //   - "Generate Session File" never writes to GitHub automatically — it
 //     offers a JSON file download that the learner reviews and commits
 //     themselves, the same way the other data/ files were added.
@@ -40,18 +45,14 @@ async function callAI(settings, systemPrompt, messages) {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      'x-api-key': settings.apiKey,
-      'anthropic-version': '2023-06-01',
-      // Required by the Anthropic API to allow a direct call from a browser
-      // instead of a backend. Only safe because the key is the learner's own,
-      // entered locally — never do this with a shared/production key.
-      'anthropic-dangerous-direct-browser-access': 'true'
+      authorization: `Bearer ${settings.apiKey}`,
+      // Optional OpenRouter attribution headers — harmless to include, safe to omit.
+      'x-title': 'Minty English Gym'
     },
     body: JSON.stringify({
       model: settings.model,
       max_tokens: 1024,
-      system: systemPrompt,
-      messages
+      messages: [{ role: 'system', content: systemPrompt }, ...messages]
     })
   });
 
@@ -61,7 +62,7 @@ async function callAI(settings, systemPrompt, messages) {
   }
 
   const data = await res.json();
-  return data.content?.[0]?.text ?? '';
+  return data.choices?.[0]?.message?.content ?? '';
 }
 
 export function initConversationMode({

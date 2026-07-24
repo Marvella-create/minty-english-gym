@@ -41,21 +41,21 @@
     <h2>Conversation Mode</h2>
     <p class="conversation-intro">
       Chat with an AI tutor, then extract new phrases and generate a session file from the
-      conversation. Bring your own API key — it is saved only in your browser and is never
-      committed to this repository.
+      conversation. Powered by <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> —
+      bring your own API key, saved only in your browser and never committed to this repository.
     </p>
 
     <details class="ai-settings">
       <summary>AI settings</summary>
       <form id="ai-settings-form">
         <label>Endpoint
-          <input id="ai-endpoint" type="text" placeholder="https://api.anthropic.com/v1/messages" value="https://api.anthropic.com/v1/messages">
+          <input id="ai-endpoint" type="text" placeholder="https://openrouter.ai/api/v1/chat/completions" value="https://openrouter.ai/api/v1/chat/completions">
         </label>
         <label>Model
-          <input id="ai-model" type="text" placeholder="e.g. claude-sonnet-5">
+          <input id="ai-model" type="text" placeholder="e.g. anthropic/claude-sonnet-4.6" value="anthropic/claude-sonnet-4.6">
         </label>
         <label>API key
-          <input id="ai-api-key" type="password" placeholder="Your API key">
+          <input id="ai-api-key" type="password" placeholder="Your OpenRouter API key (sk-or-...)">
         </label>
         <button type="submit">Save settings</button>
         <p id="ai-settings-status" class="ai-settings-status"></p>
