@@ -26,6 +26,25 @@ export function saveProgress(progress) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
 }
 
+// On a learner's first visit, seed localStorage from the repo's
+// data/progress.json template instead of a hardcoded default, so the
+// starting shape of progress data lives in one versioned place.
+export async function ensureProgressSeeded() {
+  if (localStorage.getItem(STORAGE_KEY)) return;
+
+  try {
+    const res = await fetch('data/progress.json');
+    if (res.ok) {
+      saveProgress(await res.json());
+      return;
+    }
+  } catch (err) {
+    console.warn('Could not load data/progress.json seed, using built-in default.', err);
+  }
+
+  saveProgress(defaultProgress());
+}
+
 // Bumps the daily streak at most once per calendar day.
 export function recordStudyActivity(progress) {
   const today = new Date().toISOString().slice(0, 10);

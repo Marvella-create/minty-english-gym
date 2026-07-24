@@ -3,6 +3,7 @@
 
 import { renderQuiz } from './quiz.js';
 import { renderDashboard } from './dashboard.js';
+import { ensureProgressSeeded } from './storage.js';
 
 function renderPhraseList(phraseBank) {
   const list = document.getElementById('phrase-list');
@@ -35,7 +36,8 @@ async function init() {
   try {
     const [phraseRes, sessionRes] = await Promise.all([
       fetch('data/phrase-bank.json'),
-      fetch('data/sessions/session001.json')
+      fetch('data/sessions/session001.json'),
+      ensureProgressSeeded()
     ]);
 
     if (!phraseRes.ok) throw new Error(`Failed to load phrase-bank.json (${phraseRes.status})`);
