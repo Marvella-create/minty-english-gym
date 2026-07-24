@@ -15,6 +15,11 @@
 //     themselves, the same way the other data/ files were added.
 
 const SETTINGS_KEY = 'minty-ai-settings';
+// Bumped when the AI provider/endpoint shape changes (e.g. the Anthropic ->
+// OpenRouter switch), so settings saved under the old shape (old endpoint,
+// old-style key) are discarded instead of silently overriding the new
+// defaults and causing confusing "Failed to fetch" errors.
+const SETTINGS_VERSION = 2;
 
 const TUTOR_SYSTEM_PROMPT =
   'You are Minty, a friendly English conversation coach. Have a natural ' +
@@ -30,14 +35,16 @@ const EXTRACTION_PROMPT =
 
 function loadSettings() {
   try {
-    return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    if (!saved || saved.version !== SETTINGS_VERSION) return {};
+    return saved;
   } catch {
     return {};
   }
 }
 
 function saveSettings(settings) {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings, version: SETTINGS_VERSION }));
 }
 
 async function callAI(settings, systemPrompt, messages) {
@@ -63,6 +70,16 @@ async function callAI(settings, systemPrompt, messages) {
 
   const data = await res.json();
   return data.choices?.[0]?.message?.content ?? '';
+}
+
+// fetch() throws a bare "Failed to fetch" for any network-level failure
+// (bad URL, no connection, CORS rejection) with no further detail, which
+// isn't actionable on its own — point the learner at the likely causes.
+function describeAIError(err) {
+  if (err instanceof TypeError) {
+    return 'Could not reach the AI endpoint. Double-check the Endpoint URL in AI settings and your internet connection.';
+  }
+  return err.message;
 }
 
 export function initConversationMode({
@@ -131,7 +148,7 @@ export function initConversationMode({
       appendMessage('assistant', reply);
     } catch (err) {
       console.error(err);
-      appendMessage('assistant', `⚠️ ${err.message}`);
+      appendMessage('assistant', `⚠️ ${describeAIError(err)}`);
     } finally {
       chatInput.disabled = false;
       chatInput.focus();
@@ -164,7 +181,7 @@ export function initConversationMode({
         : '<li>No new phrases were found in this conversation.</li>';
     } catch (err) {
       console.error(err);
-      extractedList.innerHTML = `<li>⚠️ Could not extract phrases: ${err.message}</li>`;
+      extractedList.innerHTML = `<li>⚠️ Could not extract phrases: ${describeAIError(err)}</li>`;
     }
   });
 
